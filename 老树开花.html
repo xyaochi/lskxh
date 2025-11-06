@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>老树开新花 - 寻踪游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a3a, #2d1b35);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #f39c12, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+        
+        .chapters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .chapter {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .chapter:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .chapter-title {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #f39c12;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 10px;
+        }
+        
+        .chapter-subtitle {
+            font-size: 1em;
+            margin-bottom: 20px;
+            opacity: 0.8;
+            font-style: italic;
+        }
+        
+        .games {
+            margin-top: 20px;
+        }
+        
+        .game {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .game:hover {
+            background: rgba(0,0,0,0.5);
+            transform: translateX(5px);
+        }
+        
+        .game.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-left-color: #7f8c8d;
+        }
+        
+        .game.completed {
+            border-left-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.2);
+        }
+        
+        .game-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .game-title::before {
+            content: "•";
+            margin-right: 8px;
+            color: #3498db;
+        }
+        
+        .game-clue {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .game-status {
+            font-size: 0.8em;
+            text-align: right;
+            opacity: 0.7;
+        }
+        
+        .game-location {
+            font-size: 0.85em;
+            color: #f39c12;
+            margin-top: 5px;
+            font-style: italic;
+            display: none;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #e74c3c;
+        }
+        
+        .upload-area {
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #3498db;
+        }
+        
+        .btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .final-clue {
+            background: linear-gradient(45deg, #e74c3c, #f39c12);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .chapters {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2em;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>老树开新花</h1>
+            <div class="subtitle">跨越时空的寻踪之旅 - 世界之树重生计划</div>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="global-progress" style="width: 0%"></div>
+        </div>
+        
+        <div class="chapters">
+            <!-- 第一章：山的回忆 -->
+            <div class="chapter">
+                <h2 class="chapter-title">第一章：山的回忆</h2>
+                <div class="chapter-subtitle">世界之树重生的线索可能藏在某个山中，请根据线索寻找答案</div>
+                
+                <div class="games">
+                    <div class="game" data-game="A">
+                        <div class="game-title">线索A：遗产</div>
+                        <div class="game-clue">世界之树枯萎后，其物质形态不再保存，但它留下了另外的种子，在青铜时代被某位人王亲手栽种，每到秋季，树叶变黄，美不胜收，向人世界传达过去的遗憾。请与心爱之人前往该处寻找叶子，将有几率获得新的线索。</div>
+                        <div class="game-location" id="location-A">地点：西安古观音禅寺</div>
+                        <div class="game-status">点击开始</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="B">
+                        <div class="game-title">线索B：驾坐</div>
+                        <div class="game-clue">在白银时代，有凶兽以世界之树的叶子为食，后来世界之树凋零，它被少典驯服，但真正成批驯养它的是少典的那位侍从，在附近找到它的藏身之处，将会获得新的线索。</div>
+                        <div class="game-location" id="location-B">地点：西安秦岭四宝科学公园</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="C">
+                        <div class="game-title">线索C：祖宗</div>
+                        <div class="game-clue">因为那场上古决战，凶兽将世界之树的气味带给了炎黄，然而绝地天通后，青铜时代开启，世界之树的气息变得微弱，在西周时期，有人偶然拾得世界之树的一节，用它烧制了一尊礼器，刻有"宅兹中国"，找到它，获得来自祖宗的祝福。</div>
+                        <div class="game-location" id="location-C">地点：宝鸡青铜博物馆</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="D">
+                        <div class="game-title">线索D：永恒</div>
+                        <div class="game-clue">长生不老药是让世界之树重新绽放的关键，世界上最后一瓶不老药据传由秦始皇找到，但他可能并未饮下，而是带去了另外的地方，一个说法是留在了铜车马上，找到铜车马，获得有关长生不老药的线索。</div>
+                        <div class="game-location" id="location-D">地点：秦始皇兵马俑博物馆</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="E">
+                        <div class="game-title">线索E：分别</div>
+                        <div class="game-clue">另一个说法是丽妃服下了长生不老药，为了避免殉葬，在蒙毅的坚持下，他忠诚的侍卫南宫骑马带走了丽妃，而分别的地方就被命名为"骊山"。山？</div>
+                        <div class="game-location" id="location-E">地点：骊山</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="F">
+                        <div class="game-title">线索F：海</div>
+                        <div class="game-clue">丽妃终于是留下线索，传说徐福正是在那边出海获得了长生不老药，请于明年3月前往徐福出海之地，开启下一个章节的任务。</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                </div>
+                
+                <div class="final-clue" id="chapter1-final">
+                    最终线索：请于明年3月前往徐福出海之地，开启下一个章节的任务
+                </div>
+            </div>
+            
+            <!-- 第二章：海的默契 -->
+            <div class="chapter">
+                <h2 class="chapter-title">第二章：海的默契</h2>
+                <div class="chapter-subtitle">追寻海上仙山，探访不老传说</div>
+                
+                <div class="games">
+                    <div class="game locked" data-game="G">
+                        <div class="game-title">线索G：等待解锁</div>
+                        <div class="game-clue">完成第一章所有任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="H">
+                        <div class="game-title">线索H：等待解锁</div>
+                        <div class="game-clue">完成前置任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="I">
+                        <div class="game-title">线索I：等待解锁</div>
+                        <div class="game-clue">完成前置任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="J">
+                        <div class="game-title">线索J：等待解锁</div>
+                        <div class="game-clue">完成前置任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="K">
+                        <div class="game-title">线索K：等待解锁</div>
+                        <div class="game-clue">完成前置任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                </div>
+                
+                <div class="final-clue" id="chapter2-final">
+                    最终线索：等待解锁...
+                </div>
+            </div>
+            
+            <!-- 第三章：日的未来 -->
+            <div class="chapter">
+                <h2 class="chapter-title">第三章：日的未来</h2>
+                <div class="chapter-subtitle">面向明日曙光，迎接新的开始</div>
+                
+                <div class="games">
+                    <div class="game locked" data-game="L">
+                        <div class="game-title">线索L：等待解锁</div>
+                        <div class="game-clue">完成第二章所有任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="M">
+                        <div class="game-title">线索M：等待解锁</div>
+                        <div class="game-clue">完成前置任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="N">
+                        <div class="game-title">线索N：等待解锁</div>
+                        <div class="game-clue">完成前置任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="O">
+                        <div class="game-title">线索O：等待解锁</div>
+                        <div class="game-clue">完成前置任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                    
+                    <div class="game locked" data-game="P">
+                        <div class="game-title">线索P：等待解锁</div>
+                        <div class="game-clue">完成前置任务后解锁</div>
+                        <div class="game-status">未解锁</div>
+                    </div>
+                </div>
+                
+                <div class="final-clue" id="chapter3-final">
+                    最终线索：等待解锁...
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 游戏详情模态框 -->
+    <div class="modal" id="game-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-modal">&times;</span>
+            <h2 id="modal-title">游戏详情</h2>
+            <div id="modal-clue" class="game-clue"></div>
+            <div id="modal-location" class="game-location"></div>
+            
+            <div class="upload-area" id="upload-area">
+                <div class="upload-icon">📷</div>
+                <div>点击上传照片或视频完成打卡</div>
+                <input type="file" id="file-input" accept="image/*,video/*" style="display: none">
+            </div>
+            
+            <div id="upload-preview" style="display: none; margin: 20px 0; text-align: center;">
+                <img id="preview-image" src="" alt="预览" style="max-width: 100%; max-height: 300px; border-radius: 10px;">
+                <video id="preview-video" controls style="max-width: 100%; max-height: 300px; border-radius: 10px; display: none;"></video>
+            </div>
+            
+            <button class="btn" id="submit-btn" disabled>提交打卡</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据
+        const gameData = {
+            A: {
+                title: "线索A：遗产",
+                clue: "世界之树枯萎后，其物质形态不再保存，但它留下了另外的种子，在青铜时代被某位人王亲手栽种，每到秋季，树叶变黄，美不胜收，向人世界传达过去的遗憾。请与心爱之人前往该处寻找叶子，将有几率获得新的线索。",
+                location: "地点：西安古观音禅寺",
+                completed: false
+            },
+            B: {
+                title: "线索B：驾坐",
+                clue: "在白银时代，有凶兽以世界之树的叶子为食，后来世界之树凋零，它被少典驯服，但真正成批驯养它的是少典的那位侍从，在附近找到它的藏身之处，将会获得新的线索。",
+                location: "地点：西安秦岭四宝科学公园",
+                completed: false
+            },
+            C: {
+                title: "线索C：祖宗",
+                clue: "因为那场上古决战，凶兽将世界之树的气味带给了炎黄，然而绝地天通后，青铜时代开启，世界之树的气息变得微弱，在西周时期，有人偶然拾得世界之树的一节，用它烧制了一尊礼器，刻有\"宅兹中国\"，找到它，获得来自祖宗的祝福。",
+                location: "地点：宝鸡青铜博物馆",
+                completed: false
+            },
+            D: {
+                title: "线索D：永恒",
+                clue: "长生不老药是让世界之树重新绽放的关键，世界上最后一瓶不老药据传由秦始皇找到，但他可能并未饮下，而是带去了另外的地方，一个说法是留在了铜车马上，找到铜车马，获得有关长生不老药的线索。",
+                location: "地点：秦始皇兵马俑博物馆",
+                completed: false
+            },
+            E: {
+                title: "线索E：分别",
+                clue: "另一个说法是丽妃服下了长生不老药，为了避免殉葬，在蒙毅的坚持下，他忠诚的侍卫南宫骑马带走了丽妃，而分别的地方就被命名为\"骊山\"。山？",
+                location: "地点：骊山",
+                completed: false
+            },
+            F: {
+                title: "线索F：海",
+                clue: "丽妃终于是留下线索，传说徐福正是在那边出海获得了长生不老药，请于明年3月前往徐福出海之地，开启下一个章节的任务。",
+                location: "",
+                completed: false
+            }
+        };
+
+        // DOM元素
+        const gameModal = document.getElementById('game-modal');
+        const closeModal = document.getElementById('close-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalClue = document.getElementById('modal-clue');
+        const modalLocation = document.getElementById('modal-location');
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const uploadPreview = document.getElementById('upload-preview');
+        const previewImage = document.getElementById('preview-image');
+        const previewVideo = document.getElementById('preview-video');
+        const submitBtn = document.getElementById('submit-btn');
+        const globalProgress = document.getElementById('global-progress');
+        const chapter1Final = document.getElementById('chapter1-final');
+
+        // 当前选中的游戏
+        let currentGame = null;
+
+        // 初始化 - 只显示第一个任务的地点
+        document.addEventListener('DOMContentLoaded', function() {
+            // 显示第一个任务的地点
+            document.getElementById('location-A').style.display = 'block';
+        });
+
+        // 打开游戏详情
+        document.querySelectorAll('.game').forEach(game => {
+            game.addEventListener('click', function() {
+                const gameId = this.getAttribute('data-game');
+                
+                // 检查游戏是否锁定
+                if (this.classList.contains('locked')) {
+                    alert('请先完成前置任务！');
+                    return;
+                }
+                
+                currentGame = gameId;
+                const gameInfo = gameData[gameId];
+                
+                modalTitle.textContent = gameInfo.title;
+                modalClue.textContent = gameInfo.clue;
+                modalLocation.textContent = gameInfo.location;
+                
+                // 重置上传区域
+                uploadPreview.style.display = 'none';
+                submitBtn.disabled = true;
+                
+                gameModal.style.display = 'flex';
+            });
+        });
+
+        // 关闭模态框
+        closeModal.addEventListener('click', function() {
+            gameModal.style.display = 'none';
+        });
+
+        // 点击上传区域
+        uploadArea.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        // 文件选择
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.type.startsWith('image/')) {
+                    previewImage.src = URL.createObjectURL(file);
+                    previewImage.style.display = 'block';
+                    previewVideo.style.display = 'none';
+                } else if (file.type.startsWith('video/')) {
+                    previewVideo.src = URL.createObjectURL(file);
+                    previewVideo.style.display = 'block';
+                    previewImage.style.display = 'none';
+                }
+                
+                uploadPreview.style.display = 'block';
+                submitBtn.disabled = false;
+            }
+        });
+
+        // 提交打卡
+        submitBtn.addEventListener('click', function() {
+            if (currentGame) {
+                // 标记游戏为完成
+                gameData[currentGame].completed = true;
+                
+                // 更新UI
+                const gameElement = document.querySelector(`.game[data-game="${currentGame}"]`);
+                gameElement.classList.add('completed');
+                gameElement.classList.remove('locked');
+                gameElement.querySelector('.game-status').textContent = '已完成';
+                
+                // 解锁下一个游戏
+                unlockNextGame(currentGame);
+                
+                // 更新进度
+                updateProgress();
+                
+                // 关闭模态框
+                gameModal.style.display = 'none';
+                
+                alert('打卡成功！已解锁新线索。');
+            }
+        });
+
+        // 解锁下一个游戏
+        function unlockNextGame(currentGameId) {
+            const games = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'];
+            const currentIndex = games.indexOf(currentGameId);
+            
+            if (currentIndex < games.length - 1) {
+                const nextGameId = games[currentIndex + 1];
+                const nextGameElement = document.querySelector(`.game[data-game="${nextGameId}"]`);
+                
+                if (nextGameElement) {
+                    nextGameElement.classList.remove('locked');
+                    nextGameElement.querySelector('.game-status').textContent = '点击开始';
+                    
+                    // 显示下一个任务的地点
+                    const locationElement = document.getElementById(`location-${nextGameId}`);
+                    if (locationElement) {
+                        locationElement.style.display = 'block';
+                    }
+                }
+                
+                // 如果是第一章最后一个游戏完成，显示最终线索
+                if (currentGameId === 'F') {
+                    chapter1Final.style.display = 'block';
+                }
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const totalGames = 16; // 总游戏数
+            let completedGames = 0;
+            
+            for (const gameId in gameData) {
+                if (gameData[gameId].completed) {
+                    completedGames++;
+                }
+            }
+            
+            const progress = (completedGames / totalGames) * 100;
+            globalProgress.style.width = `${progress}%`;
+        }
+
+        // 初始化
+        updateProgress();
+    </script>
+</body>
+</html>
